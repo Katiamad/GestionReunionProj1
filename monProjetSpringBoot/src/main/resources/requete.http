@@ -1,0 +1,404 @@
+###  connexion prof
+POST http://localhost:8081/api/connexion
+Content-Type: application/json
+
+{
+  "email": "george@gmail.com",
+  "motDePasse": "george"
+}
+
+> {%
+    client.global.set("tokenP", response.headers.valueOf("Authorization"));
+    client.test("Request executed successfully", function() {
+        client.assert(response.status === 201, "La connexion aurait dû être possible");
+    });
+%}
+
+###  connexion mds
+POST http://localhost:8081/api/connexion
+Content-Type: application/json
+
+{
+  "email": "karim@gmail.com",
+  "motDePasse": "karim"
+}
+
+> {%
+    client.global.set("tokenM", response.headers.valueOf("Authorization"));
+    client.test("Request executed successfully", function() {
+        client.assert(response.status === 201, "La connexion aurait dû être possible");
+    });
+%}
+
+###  connexion etu
+POST http://localhost:8081/api/connexion
+Content-Type: application/json
+
+{
+  "email": "bob@gmail.com",
+  "motDePasse": "bob"
+}
+
+> {%
+    client.global.set("tokenE", response.headers.valueOf("Authorization"));
+    client.test("Request executed successfully", function() {
+        client.assert(response.status === 201, "La connexion aurait dû être possible");
+    });
+%}
+
+### connexion etu manon
+POST http://localhost:8081/api/connexion
+Content-Type: application/json
+
+{
+  "email": "manon@gmail.com",
+  "motDePasse": "manon"
+}
+
+> {%
+    client.global.set("tokenM", response.headers.valueOf("Authorization"));
+    client.test("Request executed successfully", function() {
+        client.assert(response.status === 201, "La connexion aurait dû être possible");
+    });
+%}
+
+###  connexion admin
+POST http://localhost:8081/api/connexion
+Content-Type: application/json
+
+{
+  "email": "yohan@gmail.com",
+  "motDePasse": "yohan"
+}
+
+> {%
+    client.global.set("tokenA", response.headers.valueOf("Authorization"));
+    client.test("Request executed successfully", function() {
+        client.assert(response.status === 201, "La connexion aurait dû être possible");
+    });
+%}
+
+
+
+### 1) modifier un prof
+PUT http://localhost:8081/api/professeur/07fad50f-f69d-41e1-9e7e-0cc9cd66e88e
+Authorization: {{tokenA}}
+Content-Type: application/json
+
+{
+  "id": "07fad50f-f69d-41e1-9e7e-0cc9cd66e88e",
+  "motDePasse": "{bcrypt}$2a$10$nI/BDfDcMstHj0SmopD0COp.VA2V3CvDCtSTrf3T/GEmzn40.g9b2",
+  "nom": "yohan",
+  "email": "yohan@gmail.comee",
+  "role": "ADMIN",
+  "etudiants": [
+    "1e07b35d-d74a-4796-b285-72ab0eaaec3b",
+    "94e1bcb8-2a32-4f4b-8a2f-6273ab827b43"
+  ],
+  "admin": false,
+  "etudiantsSuivis": [
+    "1e07b35d-d74a-4796-b285-72ab0eaaec3b",
+    "94e1bcb8-2a32-4f4b-8a2f-6273ab827b43"
+  ]
+}
+
+
+###  connexion admin
+POST http://localhost:8081/api/connexion
+Content-Type: application/json
+
+{
+  "email": "yohan@gmail.comee",
+  "motDePasse": "yohan"
+}
+
+> {%
+    client.global.set("tokenA", response.headers.valueOf("Authorization"));
+    client.test("Request executed successfully", function() {
+        client.assert(response.status === 201, "La connexion aurait dû être possible");
+    });
+%}
+
+###  connexion admin
+POST http://localhost:8081/api/connexion
+Content-Type: application/json
+
+{
+  "email": "yohan@gmail.com",
+  "motDePasse": "yohan"
+}
+
+> {%
+    client.global.set("tokenA", response.headers.valueOf("Authorization"));
+    client.test("Request executed successfully", function() {
+        client.assert(response.status === 201, "La connexion aurait dû être possible");
+    });
+%}
+
+###  recuperer tous les utilisateurs
+GET http://localhost:8081/api/utilisateur HTTP/1.1
+Accept: application/json
+
+###  recuperer tous les etudiants
+GET http://localhost:8081/api/etudiant HTTP/1.1
+Authorization: {{tokenA}}
+Accept: application/json
+
+###  recuperer un etudiant
+GET http://localhost:8081/api/utilisateur HTTP/1.1
+Authorization: {{tokenA}}
+Accept: application/json
+
+###  recuperer un etudiant id
+GET http://localhost:8081/api/etudiant/8f330960-3507-40c0-bd38-2a55b5cf5ce9 HTTP/1.1
+Authorization: {{tokenE}}
+Accept: application/json
+
+### 3) recuperer tous les profs
+GET http://localhost:8081/api/professeur HTTP/1.1
+Accept: application/json
+
+### 4) recuperer tous les maitre de stage
+GET http://localhost:8081/api/maitre-de-stage
+Accept: application/json
+
+### 1) Ajouter un etudiant
+POST http://localhost:8081/api/etudiant HTTP/1.1
+Content-Type: application/json
+
+{
+  "motDePasse": "leonie",
+  "nom": "leonie",
+  "email": "leonie@gmail.com",
+  "maitreDeStage": {
+    "id": "5ecfc035-0ff7-46ab-834b-bb191f221423",
+    "motDePasse": "matieu",
+    "nom": "matieu",
+    "email": "mathieu@gmail.com",
+    "role": "MAITRE_DE_STAGE",
+    "entreprise": "SOCIETE GENERALE",
+    "etudiants": []
+  },
+  "reunions": [],
+  "professeur": {
+    "id": "2ddae44e-f730-4645-b333-0fcc85b69cc6",
+    "motDePasse": "yohan",
+    "nom": "yohan",
+    "email": "yohan@gmail.com",
+    "role": "ADMIN",
+    "etudiants": [
+      "795e060f-412f-4fa5-8d07-118540d2b425",
+      "7750df4c-2b05-47e7-bf9c-ab53f7d1aaf9"
+    ],
+    "reunions": [],
+    "admin": false
+  }
+}
+
+### 1) modifier un etudiant
+PUT http://localhost:8081/api/etudiant/7d2df91b-1129-49f1-96a5-0610016250ac
+Content-Type: application/json
+
+{
+  "motDePasse": "LUCIE",
+  "nom": "LUCIE",
+  "email": "leonie@gmail.com",
+  "maitreDeStage": {
+    "id": "5ecfc035-0ff7-46ab-834b-bb191f221423",
+    "motDePasse": "matieu",
+    "nom": "matieu",
+    "email": "mathieu@gmail.com",
+    "role": "MAITRE_DE_STAGE",
+    "entreprise": "SOCIETE GENERALE",
+    "etudiants": []
+  },
+  "reunions": [],
+  "professeur": {
+    "id": "2ddae44e-f730-4645-b333-0fcc85b69cc6",
+    "motDePasse": "yohan",
+    "nom": "yohan",
+    "email": "yohan@gmail.com",
+    "role": "ADMIN",
+    "etudiants": [
+      "795e060f-412f-4fa5-8d07-118540d2b425",
+      "7750df4c-2b05-47e7-bf9c-ab53f7d1aaf9"
+    ],
+    "reunions": [],
+    "admin": false
+  }
+}
+
+### 1) recuperer le role d'un utilisateurs
+GET http://localhost:8081/api/role/257e3dd9-cb73-40fa-8d5c-4bd075012e3f HTTP/1.1
+Accept: application/json
+
+### 1) recuperer un utilisateur par id
+GET http://localhost:8081/api/utilisateur/5516f390-e852-4f38-9e22-af178f0fbba8 HTTP/1.1
+Accept: application/json
+
+### 1) Ajouter un prof
+POST http://localhost:8081/api/professeur HTTP/1.1
+Content-Type: application/json
+
+{
+  "motDePasse": "moal",
+  "nom": "moal",
+  "email": "moal@gmail.com"
+}
+
+### 1) Ajouter un maitre de stage
+POST http://localhost:8081/api/maitre-de-stage HTTP/1.1
+Content-Type: application/json
+
+{
+  "motDePasse": "nicolas",
+  "nom": "nicolas",
+  "email": "nicolas@gmail.com",
+  "entreprise": "SFR"
+}
+
+### 1) Modifier un maitre de stage
+PUT http://localhost:8081/api/maitre-de-stage/2b6786a8-633f-4ed4-b755-f2080b79d4d3 HTTP/1.1
+Content-Type: application/json
+
+{
+  "id": "2b6786a8-633f-4ed4-b755-f2080b79d4d3",
+  "motDePasse": "karim",
+  "nom": "karim",
+  "email": "karim@gmail.com",
+  "role": "MAITRE_DE_STAGE",
+  "entreprise": "SERLI"
+}
+
+###
+PUT http://localhost:8081/api/etudiant/2135b6a6-0478-43cb-bcb3-dad90e9589e7 HTTP/1.1
+Content-Type: application/json
+
+{
+  "id": "2135b6a6-0478-43cb-bcb3-dad90e9589e7",
+  "motDePasse": "nicolasss",
+  "nom": "nicolasss",
+  "email": "nicolas@gmail.com",
+  "tuteur" : null,
+  "maitreDeStage" : null
+}
+
+### 2) supprimer tous les utilisateurs
+DELETE http://localhost:8081/api/etudiant/c74bbf6f-b541-4e6b-bb82-ddcc7a081fdd
+
+### 3)
+PUT http://localhost:8081/api/reunion/72df09ff-8c4d-4393-96a1-57ff1bd213dd/creneau/f68a9ab4-4353-4c77-9e7e-176236c49232
+Content-Type: application/json
+
+### 3) Supprimer un etudiant
+DELETE http://localhost:8081/api/etudiant/89ffffba-79bd-485e-8f39-8d7e10a07748
+Authorization: {{tokenA}}
+
+
+### 3) Modifier une reunion
+PUT http://localhost:8081/api/reunion/45907d87-0c74-41ac-b5be-aa5ab0229165
+Content-Type: application/json
+
+{
+  "id": "45907d87-0c74-41ac-b5be-aa5ab0229165",
+  "creneaux": [
+    {
+      "debut": "2024-12-15T10:00:00",
+      "estConfirme": false,
+      "estValide": false
+    }
+  ],
+  "etudiant": {
+    "id": "7451f6c4-7f9f-4c72-9e93-8b126f058679",
+    "motDePasse": "bob",
+    "nom": "bob",
+    "email": "bob@gmail.com",
+    "role": "ETUDIANT",
+    "maitreDeStage": {
+      "id": "6686b1b1-38a0-4c09-87a6-b69e328162a4",
+      "motDePasse": "karim",
+      "nom": "karim",
+      "email": "karim@gmail.com",
+      "role": "MAITRE_DE_STAGE",
+      "entreprise": "SERLI",
+      "etudiants": [
+        "5a615638-169e-40ea-b281-2e62f475e90f",
+        "7451f6c4-7f9f-4c72-9e93-8b126f058679"
+      ]
+    },
+    "professeur": {
+      "id": "72faee17-b84d-48a8-a076-eef26c652e0a",
+      "motDePasse": "george",
+      "nom": "george",
+      "email": "george@gmail.com",
+      "role": "PROFESSEUR",
+      "etudiants": [
+        "7451f6c4-7f9f-4c72-9e93-8b126f058679"
+      ],
+      "admin": false,
+      "etudiantsSuivis": [
+        "7451f6c4-7f9f-4c72-9e93-8b126f058679"
+      ]
+    }
+  },
+  "professeur": {
+    "id": "72faee17-b84d-48a8-a076-eef26c652e0a",
+    "motDePasse": "george",
+    "nom": "george",
+    "email": "george@gmail.com",
+    "role": "PROFESSEUR",
+    "etudiants": [
+      "7451f6c4-7f9f-4c72-9e93-8b126f058679"
+    ],
+    "admin": false,
+    "etudiantsSuivis": [
+      "7451f6c4-7f9f-4c72-9e93-8b126f058679"
+    ]
+  },
+  "maitreDeStage": {
+    "id": "6686b1b1-38a0-4c09-87a6-b69e328162a4",
+    "motDePasse": "karim",
+    "nom": "karim",
+    "email": "karim@gmail.com",
+    "role": "MAITRE_DE_STAGE",
+    "entreprise": "SERLI",
+    "etudiants": [
+      "5a615638-169e-40ea-b281-2e62f475e90f",
+      "7451f6c4-7f9f-4c72-9e93-8b126f058679"
+    ]
+  },
+  "sujet": "Évaluation du projet de stage - Mi-parcours MODIFIER",
+  "commentaire": "Réunion pour discuter de l'avancement du projet de stage de l'étudiant, des difficultés rencontrées et des objectifs restants.",
+  "lieu": "Salle 09 - Batiment IIIA",
+  "etat": "VALIDEE",
+  "choixProf": [],
+  "choixMds": []
+}
+
+### 4) recuperer les réunions valides d'un utilisateur
+GET http://localhost:8081/api/34c1d9a0-e79d-44d6-82a7-fe5f57bc51ff/reunion/valide
+Accept: application/json
+Authorization: {{tokenE}}
+
+
+### 4) recuperer une reunion by id
+GET http://localhost:8081/api/reunion/8ab06a4c-1e95-4c50-b16c-cf8fd794d549
+Accept: application/json
+Authorization: {{tokenM}}
+
+
+
+
+
+
+
+### 5) recuperer un utilisateurs par id
+### 6) recuperer un utilisateurs par id
+### 7) recuperer un utilisateurs par id
+### 8) recuperer un utilisateurs par id
+### 9) recuperer un utilisateurs par id
+### 10) recuperer un utilisateurs par id
+### 11) recuperer un utilisateurs par id
+### 12) recuperer un utilisateurs par id
+### 13) recuperer un utilisateurs par id
+
